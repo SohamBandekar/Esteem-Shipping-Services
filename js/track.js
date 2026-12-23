@@ -10,10 +10,13 @@
   const form = document.getElementById('trackingForm');
   if (!form) return;
 
+  const motion = window.ESSMotion;
+  const tabsContainer = document.querySelector('.track-tabs');
   const tabs = Array.from(document.querySelectorAll('.track-tab'));
   const input = document.getElementById('trackingInput');
   const inputLabel = document.getElementById('trackingInputLabel');
   const sampleContainer = document.getElementById('sampleChips');
+  const skeletonEl = document.getElementById('trackingSkeleton');
   const resultEl = document.getElementById('trackingResult');
   const messageEl = document.getElementById('trackingMessage');
 
@@ -36,8 +39,9 @@
   };
 
   let mode = 'booking';
+  let lookupToken = 0;
 
-  function renderSamples() {
+  function renderSamples(shouldAnimate = true) {
     if (!sampleContainer) return;
     sampleContainer.replaceChildren();
     const label = document.createElement('span');
@@ -55,27 +59,48 @@
       });
       sampleContainer.appendChild(btn);
     });
+
+    if (shouldAnimate && motion) {
+      motion.animateStaggerChildren(sampleContainer, '.sample-chip', {
+        stagger: 45,
+        y: 6,
+        duration: 280
+      });
+    }
   }
 
-  function setMode(nextMode) {
+  function setMode(nextMode, animateMode = true) {
+    lookupToken += 1;
     mode = nextMode;
-    tabs.forEach((tab) => {
+    let activeIdx = 0;
+    tabs.forEach((tab, idx) => {
       const isActive = tab.getAttribute('data-mode') === mode;
+      if (isActive) activeIdx = idx;
       tab.classList.toggle('is-active', isActive);
       tab.setAttribute('aria-selected', String(isActive));
     });
-    if (inputLabel) inputLabel.textContent = tabMeta[mode].label;
+    if (tabsContainer) {
+      tabsContainer.style.setProperty('--track-tab-index', String(activeIdx));
+    }
+    if (inputLabel) {
+      if (animateMode && motion) {
+        motion.swapText(inputLabel, tabMeta[mode].label, { duration: 220, yOffset: 5 });
+      } else {
+        inputLabel.textContent = tabMeta[mode].label;
+      }
+    }
     if (input) {
       input.placeholder = tabMeta[mode].placeholder;
       input.value = '';
     }
+    if (skeletonEl) skeletonEl.hidden = true;
     if (resultEl) resultEl.hidden = true;
     if (messageEl) messageEl.hidden = true;
-    renderSamples();
+    renderSamples(animateMode);
   }
 
   tabs.forEach((tab) => {
-    tab.addEventListener('click', () => setMode(tab.getAttribute('data-mode') || 'booking'));
+    tab.addEventListener('click', () => setMode(tab.getAttribute('data-mode') || 'booking', true));
   });
 
   function badgeClass(status) {
@@ -215,45 +240,108 @@
     }
 
     resultEl.hidden = false;
+
+    if (motion) {
+      motion.playWAAPI(
+        head,
+        [
+          { opacity: 0, transform: 'translate3d(0, 10px, 0)' },
+          { opacity: 1, transform: 'translate3d(0, 0, 0)' }
+        ],
+        { duration: 360, easing: motion.EASINGS.outExpo, fill: 'both' }
+      );
+      motion.animateStaggerChildren(resultEl, '.timeline-step', {
+        stagger: 70,
+        maxDelay: 280,
+        y: 12,
+        duration: 420
+      });
+      motion.animateStaggerChildren(resultEl, '.data-table tbody tr', {
+        stagger: 40,
+        maxDelay: 240,
+        y: 8,
+        duration: 340
+      });
+      motion.refreshGeometry();
+    }
   }
 
-  function showNotice(text, variant) {
+  function showNotice(text, variant, shake = false) {
     if (!messageEl) return;
     messageEl.className = `notice notice--${variant || 'info'}`;
     messageEl.textContent = text;
     messageEl.hidden = false;
     messageEl.style.marginTop = '1.25rem';
+    if (motion) {
+      if (shake) {
+        motion.animateErrorNudge(messageEl);
+      } else {
+        motion.playWAAPI(
+          messageEl,
+          [
+            { opacity: 0, transform: 'translate3d(0, 8px, 0)' },
+            { opacity: 1, transform: 'translate3d(0, 0, 0)' }
+          ],
+          { duration: 320, easing: motion.EASINGS.outExpo, fill: 'both' }
+        );
+      }
+      motion.refreshGeometry();
+    }
   }
 
   async function runLookup(rawQuery) {
     const query = rawQuery.trim().toUpperCase();
     if (!query) {
-      showNotice('Please enter a tracking number to search.', 'warn');
+      showNotice('Please enter a tracking number to search.', 'warn', true);
       return;
     }
 
+    const myToken = ++lookupToken;
     if (messageEl) messageEl.hidden = true;
     if (resultEl) resultEl.hidden = true;
 
     const apiProxy = window.ESS_TRACKING_API_URL || '';
     if (apiProxy) {
-      showNotice('Fetching live shipment status...', 'info');
+      if (skeletonEl) skeletonEl.hidden = false;
       try {
         const res = await fetch(
           `${apiProxy}?mode=${encodeURIComponent(mode)}&number=${encodeURIComponent(query)}`
         );
+        if (myToken !== lookupToken) return;
         if (!res.ok) throw new Error('Lookup failed');
         const payload = await res.json();
-        if (messageEl) messageEl.hidden = true;
+        if (myToken !== lookupToken) return;
+        if (skeletonEl) skeletonEl.hidden = true;
         renderResult(payload);
         return;
       } catch (_) {
+        if (myToken !== lookupToken) return;
+        if (skeletonEl) skeletonEl.hidden = true;
         showNotice(
           'Live tracking proxy could not be reached. Please call our operations desk at +91 98211 14440 or try a sample preview ID below.',
-          'warn'
+          'warn',
+          true
         );
         return;
       }
+    }
+
+    if (skeletonEl && motion && !motion.isReduced()) {
+      skeletonEl.hidden = false;
+      motion.playWAAPI(
+        skeletonEl,
+        [
+          { opacity: 0, transform: 'translate3d(0, 6px, 0)' },
+          { opacity: 1, transform: 'translate3d(0, 0, 0)' }
+        ],
+        { duration: 220, easing: motion.EASINGS.outExpo }
+      );
+      motion.refreshGeometry();
+      await new Promise((resolve) => setTimeout(resolve, 340));
+      if (myToken !== lookupToken) return;
+      skeletonEl.hidden = true;
+    } else if (skeletonEl) {
+      skeletonEl.hidden = true;
     }
 
     const demos = window.ESS_DATA?.demoShipments?.[mode] || {};
@@ -262,7 +350,8 @@
     } else {
       showNotice(
         `No sample record found for "${query}". Live carrier lookups require a server-side tracking API connection. For real-time status on your shipment, please call +91 98211 14440 or email udayesteem@gmail.com.`,
-        'info'
+        'info',
+        false
       );
     }
   }
@@ -272,5 +361,5 @@
     runLookup(input ? input.value : '');
   });
 
-  setMode('booking');
+  setMode('booking', false);
 })();

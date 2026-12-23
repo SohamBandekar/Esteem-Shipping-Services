@@ -9,6 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <script>document.documentElement.classList.add('motion-ready');</script>
   <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
@@ -137,6 +138,16 @@
             </form>
 
             <div id="sampleChips" class="sample-chips"></div>
+            <div id="trackingSkeleton" class="track-skeleton" hidden aria-hidden="true">
+              <div class="skel-block" style="width: 42%; height: 22px;"></div>
+              <div class="skel-row">
+                <div class="skel-block skel-block--card"></div>
+                <div class="skel-block skel-block--card"></div>
+                <div class="skel-block skel-block--card"></div>
+                <div class="skel-block skel-block--card"></div>
+              </div>
+              <div class="skel-block" style="width: 78%;"></div>
+            </div>
             <div id="trackingMessage" hidden></div>
             <div id="trackingResult" class="tracking-result" hidden></div>
           </div>
@@ -228,6 +239,7 @@
   </footer>
 
   <script src="js/data.js" defer></script>
+  <script src="js/motion.js" defer></script>
   <script src="js/main.js" defer></script>
   <script src="js/track.js" defer></script>
 </body>

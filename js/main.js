@@ -66,14 +66,45 @@
 
   document.addEventListener('click', () => closeAllDropdowns());
 
+  const motion = window.ESSMotion;
+
   /* ---------- Mobile Menu Drawer ---------- */
   const menuToggle = document.getElementById('menuToggle');
   const mobileNav = document.getElementById('mobileNav');
+
+  function closeMobileNav() {
+    if (!mobileNav) return;
+    if (menuToggle) menuToggle.setAttribute('aria-expanded', 'false');
+    if (motion) {
+      motion.animateAccordion(mobileNav, false, () => {
+        mobileNav.classList.remove('is-open');
+      });
+    } else {
+      mobileNav.classList.remove('is-open');
+      mobileNav.hidden = true;
+    }
+  }
+
   if (menuToggle && mobileNav) {
     menuToggle.addEventListener('click', () => {
-      const isOpen = mobileNav.classList.toggle('is-open');
-      menuToggle.setAttribute('aria-expanded', String(isOpen));
-      mobileNav.hidden = !isOpen;
+      const willOpen = !mobileNav.classList.contains('is-open');
+      menuToggle.setAttribute('aria-expanded', String(willOpen));
+      if (willOpen) {
+        mobileNav.classList.add('is-open');
+        if (motion) {
+          motion.animateAccordion(mobileNav, true);
+          motion.animateStaggerChildren(mobileNav, '.mobile-nav__link, .mobile-nav__sub a', {
+            stagger: 24,
+            maxDelay: 180,
+            y: 8,
+            duration: 320
+          });
+        } else {
+          mobileNav.hidden = false;
+        }
+      } else {
+        closeMobileNav();
+      }
     });
   }
 
@@ -81,44 +112,11 @@
     if (e.key !== 'Escape') return;
     closeAllDropdowns();
     if (mobileNav && mobileNav.classList.contains('is-open')) {
-      mobileNav.classList.remove('is-open');
-      mobileNav.hidden = true;
-      if (menuToggle) menuToggle.setAttribute('aria-expanded', 'false');
+      closeMobileNav();
     }
     const modal = document.getElementById('reviewModal');
     if (modal && !modal.hidden) closeReviewModal();
   });
-
-  /* ---------- Scroll Reveal ---------- */
-  const revealEls = Array.from(document.querySelectorAll('.reveal'));
-  const revealVisibleAboveFold = () => {
-    const cutoff = window.innerHeight + 120;
-    revealEls.forEach((el) => {
-      if (!el.classList.contains('is-visible') && el.getBoundingClientRect().top < cutoff) {
-        el.classList.add('is-visible');
-      }
-    });
-  };
-
-  if (revealEls.length > 0 && 'IntersectionObserver' in window) {
-    const observer = new IntersectionObserver(
-      (entries, obs) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('is-visible');
-            obs.unobserve(entry.target);
-          }
-        });
-      },
-      { threshold: 0.01, rootMargin: '0px 0px 100px 0px' }
-    );
-    revealEls.forEach((el) => observer.observe(el));
-    revealVisibleAboveFold();
-    window.addEventListener('scroll', revealVisibleAboveFold, { passive: true });
-    window.addEventListener('hashchange', revealVisibleAboveFold);
-  } else {
-    revealEls.forEach((el) => el.classList.add('is-visible'));
-  }
 
   /* ---------- Dynamic Copyright Year ---------- */
   const yearEls = document.querySelectorAll('[data-current-year]');
@@ -132,12 +130,25 @@
     btn.addEventListener('click', async () => {
       const value = btn.getAttribute('data-copy');
       if (!value) return;
+      const orig = btn.dataset.origLabel || btn.textContent.trim();
+      btn.dataset.origLabel = orig;
+      if (btn._copyTimer) clearTimeout(btn._copyTimer);
+
       try {
         await navigator.clipboard.writeText(value);
-        const orig = btn.textContent;
-        btn.textContent = 'Copied';
-        setTimeout(() => {
-          btn.textContent = orig;
+        btn.classList.add('is-copied');
+        if (motion) {
+          motion.swapText(btn, 'Copied', { duration: 180, yOffset: 4 });
+        } else {
+          btn.textContent = 'Copied';
+        }
+        btn._copyTimer = setTimeout(() => {
+          btn.classList.remove('is-copied');
+          if (motion) {
+            motion.swapText(btn, orig, { duration: 200, yOffset: 4 });
+          } else {
+            btn.textContent = orig;
+          }
         }, 1600);
       } catch (_) {
         btn.textContent = 'Select manually';
@@ -181,7 +192,7 @@
   const filterTabs = document.querySelectorAll('.filter-tab[data-region]');
   let activeRegion = 'All';
 
-  function renderDirectory() {
+  function renderDirectory(shouldAnimate = false) {
     if (!data || !directoryGrid) return;
     const query = (directorySearch?.value || '').trim().toLowerCase();
     const filtered = data.clients.filter((client) => {
@@ -199,6 +210,7 @@
       empty.textContent = 'No clients match your filter.';
       empty.style.color = '#55687a';
       directoryGrid.appendChild(empty);
+      if (motion) motion.refreshGeometry();
       return;
     }
 
@@ -215,20 +227,44 @@
       item.appendChild(city);
       directoryGrid.appendChild(item);
     });
+
+    if (shouldAnimate && motion && directoryPanel && !directoryPanel.hidden) {
+      motion.animateStaggerChildren(directoryGrid, '.directory-item', {
+        stagger: 12,
+        maxDelay: 180,
+        y: 8,
+        duration: 300
+      });
+      motion.refreshGeometry();
+    }
   }
 
   if (directoryGrid) {
-    renderDirectory();
+    renderDirectory(false);
   }
 
   if (toggleDirBtn && directoryPanel) {
     toggleDirBtn.addEventListener('click', () => {
       const willShow = directoryPanel.hidden;
-      directoryPanel.hidden = !willShow;
-      toggleDirBtn.setAttribute('aria-expanded', String(willShow));
-      toggleDirBtn.textContent = willShow
+      const nextLabel = willShow
         ? 'Hide Full Client Directory'
         : `View Full Client Directory (${data ? data.clients.length : 59} Companies)`;
+      toggleDirBtn.setAttribute('aria-expanded', String(willShow));
+      if (motion) {
+        motion.swapText(toggleDirBtn, nextLabel, { duration: 220, yOffset: 5 });
+        motion.animateAccordion(directoryPanel, willShow);
+        if (willShow) {
+          motion.animateStaggerChildren(directoryGrid, '.directory-item', {
+            stagger: 12,
+            maxDelay: 220,
+            y: 8,
+            duration: 320
+          });
+        }
+      } else {
+        directoryPanel.hidden = !willShow;
+        toggleDirBtn.textContent = nextLabel;
+      }
     });
   }
 
@@ -237,12 +273,12 @@
       filterTabs.forEach((t) => t.classList.remove('is-active'));
       tab.classList.add('is-active');
       activeRegion = tab.getAttribute('data-region') || 'All';
-      renderDirectory();
+      renderDirectory(true);
     });
   });
 
   if (directorySearch) {
-    directorySearch.addEventListener('input', renderDirectory);
+    directorySearch.addEventListener('input', () => renderDirectory(true));
   }
 
   /* ---------- Customer Reviews (Safe DOM + localStorage) ---------- */
@@ -253,6 +289,7 @@
   const closeReviewBtn = document.getElementById('closeReviewModal');
   const reviewForm = document.getElementById('reviewForm');
   const ratingInput = document.getElementById('reviewRating');
+  const starPicker = document.querySelector('.star-picker');
   const starButtons = document.querySelectorAll('.star-picker button');
   const reviewError = document.getElementById('reviewFormError');
 
@@ -300,33 +337,57 @@
     return card;
   }
 
-  function renderReviews() {
+  function renderReviews(highlightNewest = false) {
     if (!reviewsGrid || !data) return;
     const stored = loadStoredReviews();
     const combined = [...stored, ...data.defaultReviews];
     reviewsGrid.replaceChildren();
     combined.forEach((r) => reviewsGrid.appendChild(createReviewCard(r)));
+    if (highlightNewest && motion && reviewsGrid.firstElementChild) {
+      motion.playWAAPI(
+        reviewsGrid.firstElementChild,
+        [
+          { opacity: 0, transform: 'translate3d(0, 16px, 0) scale(0.98)' },
+          { opacity: 1, transform: 'translate3d(0, 0, 0) scale(1)' }
+        ],
+        { duration: 480, easing: motion.EASINGS.outExpo, fill: 'both' }
+      );
+      motion.refreshGeometry();
+    }
   }
 
   function openReviewModal() {
     if (!reviewModal) return;
-    reviewModal.hidden = false;
     document.body.style.overflow = 'hidden';
+    if (motion) {
+      motion.animateModalOpen(reviewModal);
+    } else {
+      reviewModal.hidden = false;
+    }
     const firstInput = reviewModal.querySelector('input, textarea');
-    if (firstInput) firstInput.focus();
-  }
-
-  function closeReviewModal() {
-    if (!reviewModal) return;
-    reviewModal.hidden = true;
-    document.body.style.overflow = '';
-    if (reviewError) {
-      reviewError.textContent = '';
-      reviewError.hidden = true;
+    if (firstInput) {
+      requestAnimationFrame(() => firstInput.focus());
     }
   }
 
-  if (reviewsGrid) renderReviews();
+  function closeReviewModal() {
+    if (!reviewModal || reviewModal.hidden) return;
+    document.body.style.overflow = '';
+    const resetErr = () => {
+      if (reviewError) {
+        reviewError.textContent = '';
+        reviewError.hidden = true;
+      }
+    };
+    if (motion) {
+      motion.animateModalClose(reviewModal, resetErr);
+    } else {
+      reviewModal.hidden = true;
+      resetErr();
+    }
+  }
+
+  if (reviewsGrid) renderReviews(false);
   if (openReviewBtn) openReviewBtn.addEventListener('click', openReviewModal);
   if (closeReviewBtn) closeReviewBtn.addEventListener('click', closeReviewModal);
   if (reviewModal) {
@@ -335,14 +396,41 @@
     });
   }
 
+  function previewStars(value) {
+    starButtons.forEach((s) => {
+      const sVal = Number(s.getAttribute('data-value')) || 0;
+      s.classList.toggle('is-hovered', value > 0 && sVal <= value);
+    });
+  }
+
+  if (starPicker) {
+    starPicker.addEventListener('mouseleave', () => previewStars(0));
+  }
+
   starButtons.forEach((btn) => {
+    const hoverVal = Number(btn.getAttribute('data-value')) || 0;
+    btn.addEventListener('mouseenter', () => previewStars(hoverVal));
+    btn.addEventListener('focus', () => previewStars(hoverVal));
+    btn.addEventListener('blur', () => previewStars(0));
     btn.addEventListener('click', () => {
       const value = Number(btn.getAttribute('data-value')) || 0;
       if (ratingInput) ratingInput.value = String(value);
       starButtons.forEach((s) => {
         const sVal = Number(s.getAttribute('data-value')) || 0;
-        s.classList.toggle('is-selected', sVal <= value);
-        s.setAttribute('aria-pressed', String(sVal <= value));
+        const isSelected = sVal <= value;
+        s.classList.toggle('is-selected', isSelected);
+        s.setAttribute('aria-pressed', String(isSelected));
+        if (isSelected && motion) {
+          motion.playWAAPI(
+            s,
+            [
+              { transform: 'scale(0.88)' },
+              { transform: 'scale(1.14)' },
+              { transform: 'scale(1)' }
+            ],
+            { duration: 280, delay: (sVal - 1) * 28, easing: motion.EASINGS.outExpo }
+          );
+        }
       });
     });
   });
@@ -359,6 +447,7 @@
         if (reviewError) {
           reviewError.textContent = 'Please enter your company name, review message, and select a star rating.';
           reviewError.hidden = false;
+          if (motion) motion.animateErrorNudge(reviewError);
         }
         return;
       }
@@ -379,11 +468,11 @@
       reviewForm.reset();
       if (ratingInput) ratingInput.value = '';
       starButtons.forEach((s) => {
-        s.classList.remove('is-selected');
+        s.classList.remove('is-selected', 'is-hovered');
         s.setAttribute('aria-pressed', 'false');
       });
       closeReviewModal();
-      renderReviews();
+      renderReviews(true);
     });
   }
 })();

@@ -10,6 +10,8 @@
   const wizard = document.getElementById('quoteWizard');
   if (!wizard) return;
 
+  const motion = window.ESSMotion;
+  const wizardStepsEl = wizard.querySelector('.wizard-steps');
   const panels = Array.from(wizard.querySelectorAll('.wizard-panel'));
   const stepBtns = Array.from(wizard.querySelectorAll('.wizard-step-btn'));
   const prevBtn = document.getElementById('wizardPrev');
@@ -23,6 +25,7 @@
   const formContent = document.getElementById('wizardBody');
 
   let currentStep = 0;
+  let heightResetTimer = null;
 
   function collectData() {
     const getVal = (id) => (document.getElementById(id)?.value || '').trim();
@@ -65,6 +68,7 @@
     if (!errorBanner) return;
     errorBanner.textContent = msg;
     errorBanner.hidden = false;
+    if (motion) motion.animateErrorNudge(errorBanner);
   }
 
   function validateStep(stepIndex) {
@@ -111,8 +115,34 @@
     });
   }
 
-  function showStep(index) {
-    currentStep = Math.max(0, Math.min(panels.length - 1, index));
+  function showStep(index, animateTransition = true) {
+    const prevStep = currentStep;
+    const nextStep = Math.max(0, Math.min(panels.length - 1, index));
+    const direction = nextStep >= prevStep ? 1 : -1;
+    currentStep = nextStep;
+
+    if (wizardStepsEl) {
+      wizardStepsEl.style.setProperty('--step-index', String(currentStep));
+    }
+
+    const canMorphHeight =
+      animateTransition &&
+      motion &&
+      !motion.isReduced() &&
+      formContent &&
+      prevStep !== currentStep &&
+      !formContent.hidden;
+
+    let fromHeight = 0;
+    if (canMorphHeight) {
+      clearTimeout(heightResetTimer);
+      fromHeight = formContent.getBoundingClientRect().height;
+      formContent.style.height = `${fromHeight}px`;
+    } else if (formContent) {
+      clearTimeout(heightResetTimer);
+      formContent.style.height = '';
+    }
+
     panels.forEach((panel, i) => {
       panel.hidden = i !== currentStep;
     });
@@ -127,23 +157,46 @@
     if (submitBtn) submitBtn.hidden = currentStep !== panels.length - 1;
     if (currentStep === panels.length - 1) renderSummary();
     clearError();
+
+    if (canMorphHeight) {
+      const toHeight = formContent.scrollHeight;
+      void formContent.offsetHeight;
+      formContent.style.height = `${toHeight}px`;
+      heightResetTimer = setTimeout(() => {
+        formContent.style.height = '';
+        motion.refreshGeometry();
+      }, 360);
+    }
+
+    if (animateTransition && motion && prevStep !== currentStep) {
+      motion.animateStepPanel(panels[currentStep], direction);
+      if (currentStep === panels.length - 1 && summaryDl) {
+        motion.animateStaggerChildren(summaryDl, 'div', {
+          stagger: 24,
+          maxDelay: 180,
+          y: 8,
+          duration: 300
+        });
+      }
+    }
   }
 
   stepBtns.forEach((btn, idx) => {
     btn.addEventListener('click', () => {
+      if (idx === currentStep) return;
       if (idx > currentStep && !validateStep(currentStep)) return;
-      showStep(idx);
+      showStep(idx, true);
     });
   });
 
   if (prevBtn) {
-    prevBtn.addEventListener('click', () => showStep(currentStep - 1));
+    prevBtn.addEventListener('click', () => showStep(currentStep - 1, true));
   }
 
   if (nextBtn) {
     nextBtn.addEventListener('click', () => {
       if (!validateStep(currentStep)) return;
-      showStep(currentStep + 1);
+      showStep(currentStep + 1, true);
     });
   }
 
@@ -218,18 +271,48 @@
       }
     }
 
-    if (formContent) formContent.hidden = true;
-    if (resultBox) resultBox.hidden = false;
+    if (formContent) {
+      clearTimeout(heightResetTimer);
+      formContent.style.height = '';
+      formContent.hidden = true;
+    }
+    if (resultBox) {
+      resultBox.hidden = false;
+      if (motion) {
+        motion.playWAAPI(
+          resultBox,
+          [
+            { opacity: 0, transform: 'translate3d(0, 14px, 0) scale(0.985)' },
+            { opacity: 1, transform: 'translate3d(0, 0, 0) scale(1)' }
+          ],
+          { duration: 480, easing: motion.EASINGS.outExpo, fill: 'both' }
+        );
+        motion.refreshGeometry();
+      }
+    }
   });
 
   if (resetBtn) {
     resetBtn.addEventListener('click', () => {
       wizard.reset();
-      if (formContent) formContent.hidden = false;
       if (resultBox) resultBox.hidden = true;
-      showStep(0);
+      showStep(0, false);
+      if (formContent) {
+        formContent.hidden = false;
+        if (motion) {
+          motion.playWAAPI(
+            formContent,
+            [
+              { opacity: 0, transform: 'translate3d(0, 10px, 0)' },
+              { opacity: 1, transform: 'translate3d(0, 0, 0)' }
+            ],
+            { duration: 360, easing: motion.EASINGS.outExpo }
+          );
+          motion.refreshGeometry();
+        }
+      }
     });
   }
 
-  showStep(0);
+  showStep(0, false);
 })();

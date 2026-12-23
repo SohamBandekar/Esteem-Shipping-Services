@@ -14,7 +14,7 @@ window.ESS_DATA = {
     landline: '022-4127 4443',
     emails: ['udayesteem@gmail.com', 'bandekarsoham@gmail.com'],
     primaryEmail: 'udayesteem@gmail.com',
-    website: 'www.esteemshippingservices.com'
+    website: 'sohambandekar.github.io/Esteem-Shipping-Services'
   },
 
   /* 59 client companies extracted from the original repository */

@@ -2,18 +2,16 @@
 
 Modern, deployment-ready website for **Esteem Shipping Services** (CBD Belapur, Navi Mumbai) — customs clearing, freight forwarding, transportation, and IEC documentation services operating since 1998 across Mumbai Port (`INBOM`), Nhava Sheva / JNPT (`INNSA`), and Mumbai Airport (`BOM`).
 
-## What Was Cleaned Up & Upgraded
+## Key Features
 
-- **Clean static architecture** — Moved pages out of `.idea/` into a standard root layout (`index.html` lowercase for case-sensitive hosts like GitHub Pages) with zero build step required.
-- **Unified visual design system** — Single modular stylesheet (`css/styles.css`) built with maritime navy, ocean teal (matched to the ESS mark), warm brass accents, responsive grid layouts, and crisp typography (`Plus Jakarta Sans`, `Inter`, `JetBrains Mono`).
-- **Curated, fast-loading assets** — Replaced legacy screen-recording videos (~71 MB including a broken Git LFS pointer), unrelated test wallpapers, and AI-generated client logos that had spelling errors with 10 optimized maritime photographs (~1.5 MB total) and a crisp typographic client directory.
-- **Complete company content** — Extracted key facts directly from the original infographics (`Since 1998`, Mission, Vision, Mumbai Port / Nhava Sheva / Mumbai Airport, all 59 client companies, all 4 service lines, and office contact details).
-- **Security & hygiene fixes** — Removed committed `node_modules/` (696 files), `.idea/` IDE artifacts (201 files), hardcoded Gmail app password (`Mail.js`), hardcoded Sinay tracking API key (`Track_Shipments.html`), insecure plaintext Firebase login (`Login.html`), duplicate/unused drafts, and XSS-prone `innerHTML` rendering.
+- **Clean static architecture** — Standard root layout (`index.html`, `about.html`, `contact.html`, `track.html`, `services/*.html`) with zero build step required, ready for GitHub Pages.
+- **Unified visual & motion design system** — Modular stylesheet (`css/styles.css`) paired with a cohesive, GPU-accelerated motion engine (`js/motion.js`) supporting masked typography reveals, scroll-linked depth, View Transitions API navigation, and tactile micro-interactions with full `prefers-reduced-motion` support.
+- **Curated, fast-loading assets** — Optimized maritime photography (`assets/images/`) and a searchable, filterable 59-company client directory (`js/data.js`).
+- **Security hygiene** — Zero committed secrets, safe DOM rendering without XSS-prone `innerHTML` user writes, and an optional env-driven backend (`server/server.js`).
 
 ## Project Structure
 
 ```text
-├── CNAME                          # Custom domain configuration (preserved)
 ├── index.html                     # Home page
 ├── about.html                     # Company story, Mission & Vision, expertise
 ├── contact.html                   # 5-step guided quote wizard, contact info & map
@@ -23,10 +21,11 @@ Modern, deployment-ready website for **Esteem Shipping Services** (CBD Belapur, 
 │   ├── freight-forwarding.html
 │   ├── transportation.html
 │   └── documentation-iec.html
-├── css/styles.css                 # Design system & responsive styles
+├── css/styles.css                 # Design system, layout & motion CSS
 ├── js/
 │   ├── data.js                    # Structured company data, 59 clients & reviews
-│   ├── main.js                    # Navigation, reveal animations, directory & reviews
+│   ├── motion.js                  # Choreographed text, scroll, parallax & transitions
+│   ├── main.js                    # Navigation, directory, modals & reviews
 │   ├── contact.js                 # 5-step enquiry wizard & mailto/endpoint support
 │   └── track.js                   # Tracking tabs, timeline & safe DOM rendering
 ├── assets/
@@ -35,12 +34,13 @@ Modern, deployment-ready website for **Esteem Shipping Services** (CBD Belapur, 
 └── server/                        # Optional env-driven Node API (no secrets committed)
 ```
 
-## Deploying as a Static Site
+## Hosting on GitHub Pages
 
-This website requires **no build step**. Deploy the repository root directly on:
+This site is configured for GitHub Pages from `main` (`/`) at:
 
-- **GitHub Pages** — Push to `main`, enable **Settings → Pages → Deploy from branch (`main` / root)**. Your existing `CNAME` (`reshmaprbandekar.in`) is preserved.
-- **Netlify / Vercel / Cloudflare Pages** — Point the project to the repository root with no build command and output directory `.`.
+`https://sohambandekar.github.io/Esteem-Shipping-Services/`
+
+All links and assets use relative paths so every page and service route resolves cleanly under the repository subpath.
 
 ### Connecting Live Contact Form Submissions
 
@@ -53,9 +53,8 @@ The 5-step quote wizard in `contact.html` works out of the box with a formatted 
 
 `track.html` includes interactive demo preview IDs (`ESS-2026-0418`, `MSCU4829104`, `EVER-GIVEN-DEMO`) without exposing any API key in browser JavaScript. To enable live carrier tracking, deploy `server/server.js` with `SINAY_API_KEY` set in its environment and set `window.ESS_TRACKING_API_URL = 'https://your-api-host/api/track';` before loading `js/track.js`.
 
-## Important Pre-Launch Checklist
+## Pre-Launch Checklist
 
-1. **Rotate previously exposed credentials immediately** — Old commits in git history contained a Gmail app password (`Mail.js`), a Sinay tracking API key (`Track_Shipments.html`), and Firebase configuration with plaintext DB auth (`Login.html`). Revoke and regenerate those keys right away (and consider rewriting git history if the repository is public).
-2. **Review client directory & testimonials** — Confirm all 59 client names in `js/data.js` (including `Demo Shipping Service` and cities marked `India`) and verify the testimonial quotes in `js/data.js` before publishing live.
-3. **Confirm contact emails** — Both `udayesteem@gmail.com` and `bandekarsoham@gmail.com` are preserved from the original site; update to a custom domain address later if desired.
-4. **Confirm domain in `CNAME`** — Currently set to `reshmaprbandekar.in` while the old footer also mentioned `www.esteemshippingservices.com`. Update `CNAME` if you switch domains.
+1. **Rotate previously exposed credentials** — Older commits in git history contained a Gmail app password (`Mail.js`), a Sinay tracking API key (`Track_Shipments.html`), and Firebase configuration (`Login.html`). Revoke and regenerate those keys if still active.
+2. **Review client directory & testimonials** — Confirm all 59 client names in `js/data.js` and verify the testimonial quotes before sharing broadly.
+3. **Confirm contact emails** — Both `udayesteem@gmail.com` and `bandekarsoham@gmail.com` are preserved from the original site.
