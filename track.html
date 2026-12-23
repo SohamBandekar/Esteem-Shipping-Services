@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Track Shipment — Esteem Shipping Services</title>
+  <meta name="description" content="Track booking numbers, shipping containers, and vessel schedules with Esteem Shipping Services.">
+  <link rel="icon" href="assets/brand/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <div class="utility-bar">
+    <div class="container utility-bar__inner">
+      <div class="utility-bar__hubs">
+        <span>INNSA · Nhava Sheva</span>
+        <span class="utility-bar__sep" aria-hidden="true">/</span>
+        <span>INBOM · Mumbai Port</span>
+        <span class="utility-bar__sep" aria-hidden="true">/</span>
+        <span>BOM · Mumbai Airport</span>
+      </div>
+      <div class="utility-bar__contact">
+        <a href="tel:+919821114440">+91 98211 14440</a>
+        <a href="mailto:udayesteem@gmail.com">udayesteem@gmail.com</a>
+      </div>
+    </div>
+  </div>
+
+  <header class="site-header">
+    <div class="container site-header__inner">
+      <a href="index.html" class="brand" aria-label="Esteem Shipping Services Home">
+        <img src="assets/brand/esteem-mark.png" alt="Esteem Shipping Services logo" class="brand__mark" width="44" height="34">
+        <span class="brand__text">
+          <span class="brand__name">Esteem Shipping</span>
+          <span class="brand__meta">Services · Est. 1998</span>
+        </span>
+      </a>
+
+      <nav class="nav" aria-label="Primary Navigation">
+        <ul class="nav__list">
+          <li><a href="index.html" class="nav__link">Home</a></li>
+          <li><a href="about.html" class="nav__link">About</a></li>
+          <li class="nav__item--dropdown">
+            <button type="button" class="nav__trigger" aria-expanded="false" aria-haspopup="true">
+              Services
+              <svg class="nav__chevron" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 7.5l5 5 5-5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <div class="dropdown-menu" role="menu">
+              <a href="services/customs-clearance.html" role="menuitem">
+                <span class="dropdown-menu__title">Customs Clearance</span>
+                <span class="dropdown-menu__desc">Import &amp; export clearance, HS codes &amp; duties</span>
+              </a>
+              <a href="services/freight-forwarding.html" role="menuitem">
+                <span class="dropdown-menu__title">Freight Forwarding</span>
+                <span class="dropdown-menu__desc">Ocean (FCL/LCL), air, land &amp; multimodal</span>
+              </a>
+              <a href="services/transportation.html" role="menuitem">
+                <span class="dropdown-menu__title">Transportation</span>
+                <span class="dropdown-menu__desc">Heavy-duty road fleets &amp; tracked transit</span>
+              </a>
+              <a href="services/documentation-iec.html" role="menuitem">
+                <span class="dropdown-menu__title">Documentation &amp; IEC</span>
+                <span class="dropdown-menu__desc">DGFT IEC registration &amp; trade compliance</span>
+              </a>
+            </div>
+          </li>
+          <li><a href="track.html" class="nav__link" aria-current="page">Track Shipment</a></li>
+          <li><a href="contact.html" class="nav__link">Contact</a></li>
+        </ul>
+        <a href="contact.html#quote" class="btn btn--primary btn--sm header-cta">Get a Quote</a>
+      </nav>
+
+      <button type="button" id="menuToggle" class="menu-toggle" aria-expanded="false" aria-controls="mobileNav" aria-label="Toggle navigation menu">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+    </div>
+
+    <div id="mobileNav" class="mobile-nav" hidden>
+      <ul class="mobile-nav__list">
+        <li><a href="index.html" class="mobile-nav__link">Home</a></li>
+        <li><a href="about.html" class="mobile-nav__link">About Us</a></li>
+        <li>
+          <span class="mobile-nav__link">Services</span>
+          <div class="mobile-nav__sub">
+            <a href="services/customs-clearance.html">Customs Clearance</a>
+            <a href="services/freight-forwarding.html">Freight Forwarding</a>
+            <a href="services/transportation.html">Transportation</a>
+            <a href="services/documentation-iec.html">Documentation &amp; IEC Registration</a>
+          </div>
+        </li>
+        <li><a href="track.html" class="mobile-nav__link">Track Shipment</a></li>
+        <li><a href="contact.html" class="mobile-nav__link">Contact Us</a></li>
+      </ul>
+      <a href="contact.html#quote" class="btn btn--primary mobile-nav__cta">Get a Quote</a>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <section class="page-hero">
+      <div class="page-hero__media">
+        <img src="assets/images/hero-port.jpg" alt="Container vessel at port terminal">
+      </div>
+      <div class="page-hero__scrim" aria-hidden="true"></div>
+      <div class="container page-hero__inner">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="index.html">Home</a>
+          <span aria-hidden="true">/</span>
+          <span>Track Shipment</span>
+        </nav>
+        <h1 class="page-hero__title">Track Your Shipment</h1>
+        <p class="page-hero__lead">
+          Look up shipment milestones by booking number, container number, or vessel code. For urgent live updates, reach our Navi Mumbai desk directly.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section--mist">
+      <div class="container">
+        <div class="track-card">
+          <div class="track-tabs" role="tablist" aria-label="Tracking search mode">
+            <button type="button" class="track-tab is-active" data-mode="booking" role="tab" aria-selected="true">Booking No.</button>
+            <button type="button" class="track-tab" data-mode="container" role="tab" aria-selected="false">Container No.</button>
+            <button type="button" class="track-tab" data-mode="vessel" role="tab" aria-selected="false">Vessel / IMO</button>
+          </div>
+
+          <div class="track-body">
+            <form id="trackingForm" novalidate>
+              <label for="trackingInput" id="trackingInputLabel" class="form-label" style="display: block; margin-bottom: 0.5rem;">Booking Number</label>
+              <div class="track-form">
+                <input type="text" id="trackingInput" class="form-input" placeholder="e.g. ESS-2026-0418" autocomplete="off">
+                <button type="submit" class="btn btn--primary">Track Status</button>
+              </div>
+            </form>
+
+            <div id="sampleChips" class="sample-chips"></div>
+            <div id="trackingMessage" hidden></div>
+            <div id="trackingResult" class="tracking-result" hidden></div>
+          </div>
+        </div>
+
+        <div class="cards-grid-3" style="max-width: 960px; margin: 2.5rem auto 0;">
+          <div class="detail-card">
+            <span class="detail-card__num">01 / BY BOOKING</span>
+            <h2 class="detail-card__title">Booking Reference</h2>
+            <p class="detail-card__desc">Track pre-POL pickup, container gate-in, vessel departure, and estimated destination arrival.</p>
+          </div>
+          <div class="detail-card">
+            <span class="detail-card__num">02 / BY CONTAINER</span>
+            <h2 class="detail-card__title">Container Number</h2>
+            <p class="detail-card__desc">Check ISO container code, seal/status milestones, discharge timing, and customs clearance release.</p>
+          </div>
+          <div class="detail-card">
+            <span class="detail-card__num">03 / BY VESSEL</span>
+            <h2 class="detail-card__title">Vessel Schedule</h2>
+            <p class="detail-card__desc">Verify IMO, call sign, flag, last port of call, and expected berthing windows at Nhava Sheva or Mumbai.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="cta-band">
+      <div class="container cta-band__inner">
+        <div>
+          <h2 class="cta-band__title">Need a live status update right now?</h2>
+          <p class="cta-band__desc">Our clearance team can confirm exact vessel ETAs, ICEGATE filing statuses, and delivery gate-outs immediately.</p>
+        </div>
+        <div class="cta-band__actions">
+          <a href="tel:+919821114440" class="btn btn--primary btn--lg">Call +91 98211 14440</a>
+          <a href="contact.html#quote" class="btn btn--ghost-light btn--lg">Email Operations Desk</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div>
+        <a href="index.html" class="footer-brand">
+          <img src="assets/brand/esteem-mark.png" alt="Esteem Shipping Services logo" width="42" height="32">
+          <span class="footer-brand__name">Esteem Shipping Services</span>
+        </a>
+        <p class="footer-desc">
+          Trusted customs clearing, freight forwarding, and logistics partner since 1998. Serving Mumbai Port, Nhava Sheva (JNPT), and Mumbai Airport.
+        </p>
+      </div>
+      <div>
+        <h3 class="footer-col__title">Services</h3>
+        <ul class="footer-links">
+          <li><a href="services/customs-clearance.html">Customs Clearance</a></li>
+          <li><a href="services/freight-forwarding.html">Freight Forwarding</a></li>
+          <li><a href="services/transportation.html">Transportation</a></li>
+          <li><a href="services/documentation-iec.html">Documentation &amp; IEC Registration</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3 class="footer-col__title">Company</h3>
+        <ul class="footer-links">
+          <li><a href="index.html">Home</a></li>
+          <li><a href="about.html">About Us</a></li>
+          <li><a href="track.html">Track Shipment</a></li>
+          <li><a href="contact.html">Contact &amp; Quote</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3 class="footer-col__title">Contact</h3>
+        <div class="footer-contact">
+          <p>Office No. 306, Kukreja Plaza, Plot No. 47/55, A Wing, Sector 11, CBD Belapur, Navi Mumbai – 400614</p>
+          <p>
+            <a href="tel:+919821114440">+91 98211 14440</a><br>
+            <a href="tel:+918879921830">+91 88799 21830</a><br>
+            <a href="tel:02241274443">022-4127 4443</a>
+          </p>
+          <p>
+            <a href="mailto:udayesteem@gmail.com">udayesteem@gmail.com</a><br>
+            <a href="mailto:bandekarsoham@gmail.com">bandekarsoham@gmail.com</a>
+          </p>
+        </div>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <span>&copy; <span data-current-year>2026</span> Esteem Shipping Services. All rights reserved.</span>
+      <span class="mono">CBD Belapur · Navi Mumbai · INNSA / INBOM / BOM</span>
+    </div>
+  </footer>
+
+  <script src="js/data.js" defer></script>
+  <script src="js/main.js" defer></script>
+  <script src="js/track.js" defer></script>
+</body>
+</html>
